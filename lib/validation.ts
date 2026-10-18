@@ -1,96 +1,98 @@
-export interface RegistrationValues {
+export interface FormData {
   fullName: string;
-  birthPlace: string;
-  birthDate: string;
-  age: string;
-  weight: string;
-  height: string;
-  address: string;
-  school: string;
-  schoolMajor: string;
+  nickname: string;
   whatsapp: string;
   email: string;
-  instagram: string;
-  fatherName: string;
-  fatherOccupation: string;
-  fatherWhatsapp: string;
-  motherName: string;
-  seriousIllness: string;
-  fractureRecent: string;
-  discoverySource: string;
-  photo: File | null;
-  consent: boolean;
+  birthDate: string;
+  website?: string;
+  loadTime?: string;
+  domicile: string;
+  status: string;
+  statusOther: string;
+  learningGoals: string[];
+  learningGoalsOther: string;
+  englishLevel: string;
+  program: string;
+  source: string;
+  sourceOther: string;
 }
 
-export type RegistrationErrors = Partial<Record<keyof RegistrationValues, string>>;
+export type FieldErrors = Partial<Record<keyof FormData, string>>;
 
-export const SOURCES = [
-  "INSTAGRAM",
-  "WHATSAPP",
-  "TIKTOK",
-  "WEBSITE",
-  "REKOMENDASI TEMAN/ KELUARGA / ALUMNI",
-  "BROSUR",
-  "PRESENTASI / SOSIALISASI DI SEKOLAH",
-  "GURU SEKOLAH",
-  "PERWAKILAN MARKETING",
-] as const;
+const GOALS = [
+  "Lebih lancar conversation",
+  "Meningkatkan confidence",
+  "Persiapan kerja",
+  "Persiapan kerja ke luar negeri",
+  "Hospitality / Cruise Career",
+  "Pendidikan",
+  "Lainnya",
+];
 
-const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const STATUSES = ["Pelajar","Mahasiswa","Fresh Graduate","Bekerja","Sedang mencari kerja","Lainnya"];
+const PROGRAMS = ["English for Duta Persada Student","English for General Customer","Belum tahu, ingin konsultasi"];
+const SOURCES = ["Instagram","TikTok","YouTube","Teman/Alumni","Duta Persada","Google","Lainnya"];
+const LEVELS = ["Beginner","Basic","Intermediate","Advanced"];
 
-export function validateRegistration(
-  data: Partial<RegistrationValues>,
-  step?: number,
-): { ok: boolean; errors: RegistrationErrors } {
-  const errors: RegistrationErrors = {};
+function normalizeWA(raw: string) {
+  let s = raw.replace(/\D/g, "");
+  if (s.startsWith("0")) s = "62" + s.slice(1);
+  if (!s.startsWith("62")) s = "62" + s;
+  return s;
+}
 
-  if (!step || step === 1) {
-    if (!data.fullName?.trim()) errors.fullName = "Masukkan nama lengkap.";
-    if (!data.birthPlace?.trim()) errors.birthPlace = "Masukkan tempat lahir.";
-    if (!data.birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(data.birthDate)) errors.birthDate = "Pilih tanggal lahir.";
-    if (!isNumberInRange(data.age, 15, 80)) errors.age = "Masukkan usia 15–80 tahun.";
-    if (!isNumberInRange(data.weight, 25, 250)) errors.weight = "Masukkan berat badan dalam kg.";
-    if (!isNumberInRange(data.height, 100, 230)) errors.height = "Masukkan tinggi badan dalam cm.";
-    if (!data.address?.trim()) errors.address = "Masukkan alamat tempat tinggal.";
+export function validate(data: Partial<FormData>, step?: number): { ok: boolean; errors: FieldErrors } {
+  const errors: FieldErrors = {};
+  const d = data as Partial<FormData>;
+
+  if (!step || step >= 1) {
+    if (!d.fullName || d.fullName.trim().length < 2) errors.fullName = "Masukkan nama lengkap";
+    if (!d.nickname || d.nickname.trim().length < 1) errors.nickname = "Masukkan nama panggilan";
+    if (!d.whatsapp || d.whatsapp.trim().length < 7) errors.whatsapp = "Masukkan nomor WhatsApp";
+    else {
+      const n = normalizeWA(d.whatsapp);
+      if (n.length < 10 || n.length > 15) errors.whatsapp = "Nomor WhatsApp tidak valid";
+    }
+    if (d.email && d.email.trim().length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) errors.email = "Format email tidak valid";
+    if (!d.birthDate || d.birthDate.trim().length === 0) errors.birthDate = "Masukkan tanggal lahir";
+    else {
+      const bdRegex = /^\d{2}\/\d{2}\/\d{4}$/;
+      if (!bdRegex.test(d.birthDate.trim())) errors.birthDate = "Format tanggal lahir harus DD/MM/YYYY";
+      else {
+        const parts = d.birthDate.trim().split("/");
+        const year = parseInt(parts[2], 10);
+        const month = parseInt(parts[1], 10);
+        const day = parseInt(parts[0], 10);
+        if (year < 1940 || year > 2015) errors.birthDate = "Tahun lahir tidak masuk akal";
+        else {
+          const dateObj = new Date(year, month - 1, day);
+          if (dateObj.getFullYear() !== year || dateObj.getMonth() + 1 !== month || dateObj.getDate() !== day) {
+            errors.birthDate = "Tanggal lahir tidak valid";
+          }
+        }
+      }
+    }
+    if (!d.domicile || d.domicile.trim().length < 2) errors.domicile = "Masukkan domisili saat ini";
   }
 
-  if (!step || step === 2) {
-    if (!data.whatsapp?.trim() || !isPhone(data.whatsapp)) errors.whatsapp = "Masukkan nomor WhatsApp yang aktif.";
-    if (!data.email?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) errors.email = "Masukkan alamat email yang valid.";
-    if (!data.instagram?.trim()) errors.instagram = "Masukkan akun Instagram (gunakan @ jika ada).";
+  if (!step || step >= 2) {
+    if (!d.status || !STATUSES.includes(d.status)) errors.status = "Pilih status saat ini";
+    if (d.status === "Lainnya" && (!d.statusOther || d.statusOther.trim().length < 1)) errors.statusOther = "Jelaskan status lainnya";
+
+    if (!d.learningGoals || d.learningGoals.length === 0) errors.learningGoals = "Pilih minimal 1 tujuan";
+    else if (d.learningGoals.length > 2) errors.learningGoals = "Pilih maksimal 2 tujuan";
+    if (d.learningGoals?.includes("Lainnya") && (!d.learningGoalsOther || d.learningGoalsOther.trim().length < 2)) errors.learningGoalsOther = "Jelaskan tujuan lainnya";
+
+    if (!d.englishLevel || !LEVELS.includes(d.englishLevel)) errors.englishLevel = "Pilih kemampuan English";
   }
 
-  if (!step || step === 3) {
-    if (!data.fatherName?.trim()) errors.fatherName = "Masukkan nama ayah.";
-    if (!data.fatherOccupation?.trim()) errors.fatherOccupation = "Masukkan pekerjaan ayah.";
-    if (!data.fatherWhatsapp?.trim() || !isPhone(data.fatherWhatsapp)) errors.fatherWhatsapp = "Masukkan nomor handphone ayah yang valid.";
-    if (!data.motherName?.trim()) errors.motherName = "Masukkan nama ibu.";
-  }
-
-  if (!step || step === 4) {
-    if (!["Ya", "Tidak"].includes(data.seriousIllness || "")) errors.seriousIllness = "Pilih salah satu jawaban.";
-    if (!["Ya", "Tidak"].includes(data.fractureRecent || "")) errors.fractureRecent = "Pilih salah satu jawaban.";
-    if (!SOURCES.includes(data.discoverySource as (typeof SOURCES)[number])) errors.discoverySource = "Pilih sumber informasi.";
-    const photo = data.photo;
-    if (!photo) errors.photo = "Unggah foto diri untuk verifikasi.";
-    else if (!PHOTO_TYPES.includes(photo.type)) errors.photo = "Gunakan foto JPG, PNG, atau WebP.";
-    else if (photo.size > MAX_PHOTO_BYTES) errors.photo = "Ukuran foto maksimal 4 MB.";
-    if (data.consent !== true) errors.consent = "Centang persetujuan sebelum mengirim formulir.";
+  if (!step || step >= 3) {
+    if (!d.program || !PROGRAMS.includes(d.program)) errors.program = "Pilih program";
+    if (!d.source || !SOURCES.includes(d.source)) errors.source = "Pilih dari mana Anda mengetahui kami";
+    if (d.source === "Lainnya" && (!d.sourceOther || d.sourceOther.trim().length < 1)) errors.sourceOther = "Jelaskan sumber lainnya";
   }
 
   return { ok: Object.keys(errors).length === 0, errors };
 }
 
-function isNumberInRange(value: string | undefined, min: number, max: number) {
-  if (!value || !/^\d+(\.\d{1,2})?$/.test(value)) return false;
-  const number = Number(value);
-  return Number.isFinite(number) && number >= min && number <= max;
-}
-
-function isPhone(value: string) {
-  const digits = value.replace(/\D/g, "");
-  return digits.length >= 9 && digits.length <= 15;
-}
-
-export { MAX_PHOTO_BYTES, PHOTO_TYPES };
+export { GOALS, STATUSES, PROGRAMS, SOURCES, LEVELS, normalizeWA };

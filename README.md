@@ -1,42 +1,67 @@
-# LPK Duta Persada — Online Registration
+# Super Duper Language Center — Registration Frontend
 
-A mobile-friendly Indonesian registration flow based on the current “Online Registration System Duta Persada” Google Form. It collects applicant identity, contact and guardian details, health declarations, referral source, and a verification photo.
+Production-ready registration form for Super Duper Language Center (Yogyakarta).
 
 ## Stack
+- Next.js 14 (App Router) + TypeScript
+- Tailwind CSS v4 (brand theme inline)
+- Google Sheets API (service account — server-only)
+- Deployed via Vercel
 
-- Next.js App Router + TypeScript
-- Google Sheets API for registration responses
-- Google Drive API for private photo storage
-- Work Sans with the Duta Persada blue and gold palette
+## Brand
+- Blue: #034E9E  ·  Yellow: #F9D024  ·  Font: Poppins + Inter
+- Assets from `E:/1. Working/2. Super Duper/FINAL ARTWORK/`
 
-## Local setup
+## Setup (local)
+```bash
+npm install
+# Copy .env.example to .env.local and fill credentials
+cp .env.example .env.local
+npm run dev
+```
 
-1. Install packages with `npm install`.
-2. Copy `.env.example` to `.env.local` and configure the Google service account values.
-3. Set `GOOGLE_SHEET_ID` to the new response spreadsheet and `GOOGLE_SHEET_TAB=Sheet1`.
-4. Set `DUTA_UPLOAD_FOLDER_ID` to a private Drive folder dedicated to registration photos.
-5. Start the app with `npm run dev`.
+## Required environment (Vercel / local)
+| Variable | Value (example) |
+|---|---|
+| GOOGLE_PROJECT_ID | digmark-dahsboard |
+| GOOGLE_CLIENT_EMAIL | admin-55@digmark-dahsboard.iam.gserviceaccount.com |
+| GOOGLE_PRIVATE_KEY | Service account private key (full PEM with \n) |
+| GOOGLE_SHEET_ID | 1o6FwXrLnSq5n9jeHT34oGPO3iINvKfbJ-AXnO6zcTGg |
 
-The application can initialize the header row in an empty response tab when the first registration is accepted. The expected columns are:
+> Never commit `.env`, `service-account.json`, or any `*.json` credentials file.
 
-`Registration ID | Timestamp | Nama Lengkap | Tempat Lahir | Tanggal Lahir | Usia | Berat Badan (kg) | Tinggi Badan (cm) | Alamat Tempat Tinggal | Asal Sekolah (SMA/SMK) | Jurusan SMA/SMK | Nomor WhatsApp | Email | Akun Instagram | Nama Ayah | Pekerjaan Ayah | Nomor Handphone Ayah | Nama Ibu | Riwayat Penyakit Berat | Patah Tulang dalam 2 Tahun | Mengetahui Duta Persada dari | Foto Diri — File ID | Foto Diri — Link | Persetujuan Pernyataan`
+## Google Sheets Setup
+1. Open spreadsheet `1o6FwXrLnSq5n9jeHT34oGPO3iINvKfbJ-AXnO6zcTGg`
+2. Create sheet named `Registrations`
+3. Add header row: `Registration ID | Timestamp | Nama Lengkap | Nama Panggilan | WhatsApp | Email | Tahun Lahir | Domisili | Status | Tujuan Belajar | Level English | Program | Source | Lead Status | Notes`
+4. Share with editor access to `admin-55@digmark-dahsboard.iam.gserviceaccount.com`
+5. Ensure column A starts at row 2 (API writes to A2:O with INSERT_ROWS)
 
-## Google access setup
+## Form Flow
+- 3 steps: Kenalan → Perjalanan → Program
+- Client validation per step; server-side validation + sanitization on POST
+- Multi-select goals max 2 (with conditional "Lainnya" text)
+- Registration ID: `SDLC-YYYYMMDD-XXXX`
+- Prevents double-submission (button disabled + ref guard)
 
-- Give the service account Editor access to the new response spreadsheet.
-- Create a private Drive folder for submitted photos, then share that folder with the service account as Editor. The uploaded files inherit the folder's access; the app does not make them public.
-- Enable the Google Drive API for the service account's project.
-- Keep the service account private key out of source control and browser code.
+## Security
+- Credentials only in server route (`app/api/register/route.ts`)
+- No `NEXT_PUBLIC_*` variables for secrets
+- Input normalized; allowed values validated; max lengths enforced
+- Error messages to user are generic; technical details logged server-side
 
-## Form behavior
+## Deploy to Vercel
+```bash
+vercel --prod
+# Add Environment Variables in Vercel Dashboard → Project Settings → Environment Variables
+```
 
-- Four steps: identity, contact, parent/guardian, and health/referral/photo.
-- School and major are optional, matching the current Google Form.
-- Applicants can select a JPG, PNG, or WebP photo up to 4 MB from their device or capture one directly with the front camera on supported phones.
-- Applicants must check the consent box before submitting; consent is saved with each response.
-- Submissions receive a `DUTA-YYYYMMDD-XXXX` registration ID and are appended to the response sheet.
-- Server-side validation and honeypot/timing checks run before storing data.
-
-## Data handling
-
-The form collects contact details and health declarations. Keep the response spreadsheet and photo folder access limited to staff who need them. The old response spreadsheet is not accessed by this application.
+## Verification Checklist (before production)
+- [ ] Form loads on mobile (360px — 430px)
+- [ ] All 11 core fields submit correctly
+- [ ] Max 2 goals enforced
+- [ ] Conditional "Lainnya" fields work
+- [ ] Google Sheets receives new row with timestamp + ID
+- [ ] `.env` / `service-account.json` not in repo
+- [ ] API returns `{ success: true, registrationId }`
+- [ ] Success screen displays correct name + ID
