@@ -1,26 +1,25 @@
 export default function ProgressIndicator({ step }: { step: number }) {
   const steps = [
-    { n: 1, label: "Kenalan" },
-    { n: 2, label: "Perjalanan" },
-    { n: 3, label: "Program" },
+    { n: 1, label: "Identitas" },
+    { n: 2, label: "Kontak" },
+    { n: 3, label: "Wali" },
+    { n: 4, label: "Akhir" },
   ];
   return (
-    <div className="flex items-center gap-2 w-full mb-6" aria-label="Progress">
+    <div className="mb-6 flex w-full items-center gap-1.5" aria-label="Progres pendaftaran">
       {steps.map((s, i) => {
         const active = step === s.n;
         const done = step > s.n;
         return (
-          <div key={s.n} className="flex items-center gap-2 flex-1">
-            <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold font-display shrink-0 transition ${
+          <div key={s.n} className="flex min-w-0 flex-1 items-center gap-1.5">
+            <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold font-display transition sm:h-8 sm:w-8 sm:text-sm ${
               active ? "bg-brand-blue text-white shadow-lg shadow-brand-blue/20" :
-              done ? "bg-brand-yellow text-brand-dark" : "bg-white/60 text-brand-slate border border-brand-blue-soft"
+              done ? "bg-brand-gold text-brand-navy" : "bg-white/60 text-brand-slate border border-brand-blue-soft"
             }`} aria-current={active ? "step" : undefined}>
               {done ? "✓" : s.n}
             </div>
-            <span className={`hidden sm:inline text-xs font-medium font-display ${active ? "text-brand-ink" : done ? "text-brand-slate" : "text-brand-slate/60"}`}>{s.label}</span>
-            {i < steps.length - 1 && (
-              <div className={`hidden sm:block flex-1 h-0.5 rounded-full ${done ? "bg-brand-yellow" : "bg-brand-blue-soft"}`} />
-            )}
+            <span className={`hidden truncate text-[11px] font-medium font-display sm:inline ${active ? "text-brand-ink" : done ? "text-brand-slate" : "text-brand-slate/60"}`}>{s.label}</span>
+            {i < steps.length - 1 && <div className={`h-0.5 min-w-2 flex-1 rounded-full ${done ? "bg-brand-gold" : "bg-brand-blue-soft"}`} />}
           </div>
         );
       })}
