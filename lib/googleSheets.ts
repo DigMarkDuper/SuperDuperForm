@@ -1,5 +1,25 @@
 import { google } from "googleapis";
 
+const REGISTRATION_SPREADSHEET_ID = "1901JKzWoZdc_wwfE1B5Z7850wWYpwLnXuU8iMDwGhIM";
+const REGISTRATION_SHEET_TAB = "Sheet1";
+const REGISTRATION_HEADERS = [
+  "Registration ID",
+  "Timestamp",
+  "Nama Lengkap",
+  "Nama Panggilan",
+  "WhatsApp",
+  "Email",
+  "Tahun Lahir",
+  "Domisili",
+  "Status",
+  "Tujuan Belajar",
+  "Level English",
+  "Program",
+  "Source",
+  "Lead Status",
+  "Notes",
+] as const;
+
 export interface RegistrationRow {
   id: string;
   timestamp: string;
@@ -37,11 +57,28 @@ function getAuth() {
 }
 
 export async function appendRegistration(row: RegistrationRow) {
-  const sheetId = process.env.GOOGLE_SHEET_ID;
-  if (!sheetId) throw new Error("GOOGLE_SHEET_ID not set.");
-
   const auth = getAuth();
   const sheets = google.sheets({ version: "v4", auth });
+  const headerRange = `${REGISTRATION_SHEET_TAB}!A1:O1`;
+  const headerResponse = await sheets.spreadsheets.values.get({
+    spreadsheetId: REGISTRATION_SPREADSHEET_ID,
+    range: headerRange,
+  });
+  const currentHeaders = headerResponse.data.values?.[0] || [];
+
+  if (currentHeaders.length === 0) {
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: REGISTRATION_SPREADSHEET_ID,
+      range: headerRange,
+      valueInputOption: "RAW",
+      requestBody: { values: [REGISTRATION_HEADERS] },
+    });
+  } else if (
+    currentHeaders.length !== REGISTRATION_HEADERS.length ||
+    !REGISTRATION_HEADERS.every((header, index) => currentHeaders[index] === header)
+  ) {
+    throw new Error(`The header row in ${REGISTRATION_SHEET_TAB} does not match the registration form schema.`);
+  }
 
   const values = [
     row.id,
@@ -62,8 +99,8 @@ export async function appendRegistration(row: RegistrationRow) {
   ];
 
   const res = await sheets.spreadsheets.values.append({
-    spreadsheetId: sheetId,
-    range: "Registrations!A2:O",
+    spreadsheetId: REGISTRATION_SPREADSHEET_ID,
+    range: `${REGISTRATION_SHEET_TAB}!A2:O`,
     valueInputOption: "USER_ENTERED",
     insertDataOption: "INSERT_ROWS",
     requestBody: { values: [values] },

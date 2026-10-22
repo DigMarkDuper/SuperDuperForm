@@ -26,16 +26,14 @@ npm run dev
 | GOOGLE_PROJECT_ID | digmark-dahsboard |
 | GOOGLE_CLIENT_EMAIL | admin-55@digmark-dahsboard.iam.gserviceaccount.com |
 | GOOGLE_PRIVATE_KEY | Service account private key (full PEM with \n) |
-| GOOGLE_SHEET_ID | 1o6FwXrLnSq5n9jeHT34oGPO3iINvKfbJ-AXnO6zcTGg |
 
 > Never commit `.env`, `service-account.json`, or any `*.json` credentials file.
 
 ## Google Sheets Setup
-1. Open spreadsheet `1o6FwXrLnSq5n9jeHT34oGPO3iINvKfbJ-AXnO6zcTGg`
-2. Create sheet named `Registrations`
-3. Add header row: `Registration ID | Timestamp | Nama Lengkap | Nama Panggilan | WhatsApp | Email | Tahun Lahir | Domisili | Status | Tujuan Belajar | Level English | Program | Source | Lead Status | Notes`
-4. Share with editor access to `admin-55@digmark-dahsboard.iam.gserviceaccount.com`
-5. Ensure column A starts at row 2 (API writes to A2:O with INSERT_ROWS)
+1. Open spreadsheet `1901JKzWoZdc_wwfE1B5Z7850wWYpwLnXuU8iMDwGhIM`
+2. Use the existing sheet named `Sheet1`
+3. Share with editor access to `admin-55@digmark-dahsboard.iam.gserviceaccount.com`
+4. The app creates the expected header row in `Sheet1` when it receives the first registration, then appends rows from row 2.
 
 ## Form Flow
 - 3 steps: Kenalan → Perjalanan → Program
