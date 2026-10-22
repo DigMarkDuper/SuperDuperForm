@@ -47,7 +47,7 @@ function getAuth() {
     throw new Error("Missing Google service account credentials in environment.");
   }
 
-  const privateKey = privateKeyRaw.replace(/\n/g, "\n");
+  const privateKey = privateKeyRaw.replace(/\\n/g, "\n");
 
   return new google.auth.JWT({
     email: clientEmail,
