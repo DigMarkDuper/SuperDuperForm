@@ -6,8 +6,8 @@ const poppins = Poppins({ subsets: ["latin"], weight: ["300","400","500","600","
 const inter = Inter({ subsets: ["latin"], weight: ["300","400","500","600"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  title: "Super Duper Language Center — Registration",
-  description: "Register to start your English journey with Super Duper Language Center, Yogyakarta.",
+  title: "Super Duper Language Center — Admission",
+  description: "Start your English Camp admission with Super Duper Language Center, Yogyakarta.",
   openGraph: { title: "Super Duper — Daftar Sekarang", description: "Intensive English learning. Build confidence. Build your future.", images: ["/assets/logo.png"] },
 };
 

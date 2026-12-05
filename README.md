@@ -42,6 +42,30 @@ npm run dev
 - Registration ID: `SDLC-YYYYMMDD-XXXX`
 - Prevents double-submission (button disabled + ref guard)
 
+## Admission Flow
+- Landing-page Admission CTA opens `/admission`.
+- The admission page collects name and WhatsApp, a consent checkbox (including guardian permission for under-18 applicants), a 10-question preliminary written diagnostic, and one of four English Camp durations.
+- Quiz output is a preliminary diagnostic band only. It is not a CEFR certificate or a final admission decision.
+- A server-created Midtrans Snap checkout offers bank transfer/virtual account and QRIS when those methods are activated on the merchant account.
+- The transaction result page reads the server-side registration record. A browser return is never treated as proof of payment.
+- Midtrans notifications are signature-checked at `POST /api/admission/webhook`; signed amount and order ID are matched against the Admission sheet row before status update.
+- Admission orders and payment updates are written to the `Admission` tab in the configured spreadsheet; existing registration fields in `Sheet1` are left as-is.
+
+### Admission configuration
+Set these in local `.env.local` and the Vercel project environment. Do not commit real keys.
+
+| Variable | Purpose |
+|---|---|
+| `MIDTRANS_SERVER_KEY` | Private server-side Snap API key |
+| `MIDTRANS_SIGNATURE_SECRET` | Private key used to verify notification signatures |
+| `MIDTRANS_ENV` | `sandbox` until verified; set `production` only after Midtrans production activation |
+| `ADMISSION_PRICE_2_WEEKS` | Confirmed price in IDR for the 2-week English Camp |
+| `ADMISSION_PRICE_1_MONTH` | Confirmed price in IDR for the 1-month English Camp |
+| `ADMISSION_PRICE_2_MONTHS` | Confirmed price in IDR for the 2-month English Camp |
+| `ADMISSION_PRICE_3_MONTHS` | Confirmed price in IDR for the 3-month English Camp |
+
+The online checkout remains disabled if a price, the Midtrans Server Key or Signature Secret Key, or Google Sheets credentials is missing. The hosted redirect flow does not use the Client Key. Configure the Midtrans notification URL to `https://<production-domain>/api/admission/webhook`, then enable QRIS and bank transfer/virtual-account methods in the merchant dashboard. No amounts are prefilled because official English Camp prices have not been confirmed in the project knowledge available to this build.
+
 ## Security
 - Credentials only in server route (`app/api/register/route.ts`)
 - No `NEXT_PUBLIC_*` variables for secrets
